@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>More Than Just Greens</title>
+  <meta name="description" content="Good food. Made with love. Cooking classes and weekly lunch pickup." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .menu-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+    .bag-link{display:inline-flex;align-items:center;gap:10px;color:var(--green);text-decoration:none;border:1px solid var(--line);padding:12px 16px;background:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.12em}
+    .bag-link #bag-count{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--green);color:#fff;font-size:11px;font-weight:600;letter-spacing:0}
+    .bag-link:hover{background:var(--cream)}
+    .bag-icon{width:22px;height:22px;flex:none;fill:none;stroke:#777d77;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .menu-product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;padding-top:12px}
+    .menu-product-card{cursor:pointer}
+    .menu-product-card .dish-photo{height:300px;border-radius:10px;background-color:#f1f0ea;transition:transform .25s,box-shadow .25s}
+    .menu-product-card:hover .dish-photo{transform:translateY(-4px);box-shadow:0 14px 30px #385b2d1c}
+    .menu-product-card h3{font-family:'DM Sans',sans-serif;font-size:22px;font-weight:600;color:var(--ink);margin:20px 0 8px}
+    .menu-product-card p{font-size:15px;line-height:1.45;color:#6f746b;margin:0}
+    .menu-product-card .card-price{display:block;color:var(--green);font-family:'Playfair Display',serif;font-size:20px;margin-top:12px}
+    .dish-detail{position:fixed;inset:0;z-index:20;max-width:none;margin:0;padding:38px 6vw;border:0;background:var(--cream);overflow:auto}
+    .dish-detail-back{border:0;background:none;color:var(--green);font-size:11px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;padding:0;margin-bottom:24px}
+    .dish-detail-inner{display:grid;grid-template-columns:minmax(320px,520px) minmax(280px,520px);justify-content:center;gap:6vw;align-items:center;min-height:calc(100vh - 100px)}
+    .dish-detail-image{height:360px;border-radius:10px;background-size:cover;background-position:center;position:relative;display:grid;place-items:center}
+    .dish-detail-image.sold-out{filter:grayscale(1);opacity:.72}
+    .dish-detail-image.sold-out::after{content:'Sold Out';padding:10px 14px;background:#6d716b;color:#fff;border-radius:3px;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+    .dish-detail h2{font-size:36px;margin:0 0 14px}
+    .dish-detail p{font-family:'Playfair Display',serif;font-size:16px;line-height:1.5}
+    .detail-ingredients{font-size:13px;color:#687060;border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+    .detail-availability{display:inline-block;margin-top:14px;color:var(--sage);font-size:12px;font-weight:600}
+    .detail-availability.sold-out{color:#6d716b}
+    .detail-price{display:block;font-family:'Playfair Display',serif;font-size:24px;color:var(--green);margin:18px 0}
+    .detail-add{width:100%}
+    .detail-add.is-adding{background:#9da59a;opacity:1;cursor:wait}.detail-add:disabled{background:#9da59a;color:#fff;opacity:1;cursor:not-allowed}
+    .added-cart-float{position:fixed;top:8px;right:28px;z-index:30;display:inline-flex;align-items:center;gap:10px;padding:13px 17px;border-radius:999px;background:var(--green);color:#fff;text-decoration:none;font-size:11px;text-transform:uppercase;letter-spacing:.1em;box-shadow:0 8px 20px #385b2d38}
+    .added-cart-float[hidden]{display:none}
+    .added-cart-float-icon{width:21px;height:21px;flex:none;fill:none;stroke:#d4d7d3;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    #menu-list .menu-item{display:block;padding:0;border:0;cursor:pointer}
+    #menu-list .menu-item .dish-photo{height:300px;border-radius:10px;background-color:#f1f0ea;transition:transform .25s,box-shadow .25s}
+    #menu-list .menu-item:hover .dish-photo{transform:translateY(-4px);box-shadow:0 14px 30px #385b2d1c}
+    #menu-list .menu-item .dish-text h3{font-family:'DM Sans',sans-serif;font-size:22px;font-weight:600;color:var(--ink);margin:20px 0 8px}
+    #menu-list .menu-item .dish-text p{font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.45;color:#6f746b;margin:0}
+    #menu-list .menu-item .allergens{display:none}
+    #menu-list .menu-item .dish-actions{display:flex;align-items:center;justify-content:space-between;text-align:left;margin-top:10px}
+    #menu-list .menu-item .quick-add{padding:9px 12px;font-size:10px;white-space:nowrap}
+    #menu-list .menu-item .quick-add.is-adding{background:#9da59a;opacity:1}
+    #menu-list .menu-item .dish-price{margin:0;color:var(--green)}
+    #menu-list .menu-item .stepper{display:none}
+    .menu-page .menu-layout{display:block}
+    .menu-page .order-card{display:none}
+    .cart-page{min-height:calc(100vh - 200px);padding:70px 8vw;background:var(--cream)}.cart-page h1{font-size:52px;margin:0 0 10px}.cart-screen{max-width:760px;margin:35px auto 0;background:#fff;padding:30px;border:1px solid var(--line)}.cart-screen-lines{min-height:120px}.cart-back{display:inline-block;color:var(--green);font-size:11px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;margin-bottom:25px}.cart-screen-line{display:grid;grid-template-columns:58px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}.cart-screen-line:hover{background:var(--cream)}.cart-thumb{width:58px;height:58px;border-radius:6px;background-size:cover;background-position:center}.cart-screen-item-name{font-weight:600;color:var(--ink)}.cart-screen-item-price{font-family:'Playfair Display',serif;color:var(--green)}.cart-stepper{display:flex;align-items:center;gap:8px;margin-top:7px}.cart-stepper button{width:23px;height:23px;border:1px solid var(--line);background:#fff;color:var(--green);cursor:pointer}.cart-stepper span{font-size:12px;min-width:10px;text-align:center}.cart-status{position:absolute;right:12px;top:12px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--green);color:#fff;font-size:16px;box-shadow:0 4px 10px #385b2d35}#menu-list .menu-item .dish-photo{position:relative}.cart-screen-total{display:flex;justify-content:space-between;font-family:'Playfair Display',serif;font-size:21px;padding:22px 0}
+    .sold-out-badge{position:absolute;left:12px;top:12px;padding:8px 10px;background:#6d716b;color:#fff;border-radius:3px;font-size:10px;text-transform:uppercase;letter-spacing:.12em;font-weight:600}.sold-out-card{opacity:.72}.inventory-note{display:block;margin-top:8px;color:var(--sage);font-size:12px}.sold-out-card .inventory-note{color:#6d716b;font-weight:600}
+    @media(max-width:800px){.menu-toolbar{display:block}.bag-link{margin-top:18px}.menu-product-grid{grid-template-columns:1fr;gap:28px}#menu-list .menu-item .dish-photo{height:280px}.dish-detail{padding:20px}.dish-detail-inner{grid-template-columns:1fr;min-height:0}.dish-detail-image{height:280px}.cart-page{padding:45px 18px}.cart-page h1{font-size:42px}}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <button class="mobile-menu" aria-label="Open navigation">☰</button>
+    <nav class="nav nav-left"><a href="#home" data-route="home">Home</a><a href="#classes" data-route="classes">Cooking Classes</a><a href="#menu" data-route="menu">Lunch Menu</a></nav>
+    <a href="#home" class="brand" aria-label="More Than Just Greens home">
+      <img class="brand-mark" src="images/lemon-mark.jpg" alt="">
+      <span class="brand-top">MORE THAN JUST</span><span class="brand-main">GREENS</span>
+    </a>
+    <nav class="nav nav-right"><a href="#about">About Me</a><a href="#contact">Contact</a></nav>
+  </header>
+  <main>
+    <section id="home" class="page home-page">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">NOURISH YOUR EVERYDAY</p>
+          <h1>Good Food.<br><em>Made with Love.</em></h1>
+          <p>Cook with us or pick up a fresh, seasonal lunch.</p>
+        </div>
+        <img class="hero-image" src="images/harvest-salad.jpg" alt="Seasonal salad with greens, pomegranate, and pistachios">
+      </div>
+      <div class="home-cards" aria-label="Explore More Than Just Greens"><a href="#classes" class="feature-card"><div class="feature-copy"><h2>Cooking Classes</h2><p>Make nourishing meals in a relaxed, hands-on class.</p><span class="pill">View upcoming classes <span aria-hidden="true">→</span></span></div></a><a href="#menu" class="feature-card"><div class="feature-copy"><h2>Lunch Menu</h2><p>Order fresh, seasonal meals for weekday pickup.</p><span class="pill">Explore the lunch menu <span aria-hidden="true">→</span></span></div></a></div>
+      <blockquote class="home-quote">“ My mom taught me how to eat for a healthy life. I've spent years cooking meals that taste delicious and bring people together.”</blockquote>
+      <section class="newsletter"><p class="eyebrow">A LITTLE SOMETHING GOOD</p><h2>Stay in the loop</h2><p>Be the first to know about upcoming cooking classes, weekly lunch menu items and special events.</p><form id="newsletter-form"><input type="email" placeholder="Your email address" aria-label="Your email address" required><button class="button" type="submit">Subscribe</button></form><small id="newsletter-message"></small></section>
+    </section>
+    <section id="about" class="page about-page" hidden>
+      <div class="about-intro">
+        <div class="about-heading">
+          <p class="eyebrow">THE STORY BEHIND THE TABLE</p>
+          <h1>About Me</h1>
+          <p class="about-lede">Good food has always been a family story.</p>
+        </div>
+        <div class="about-photo-stack">
+          <div class="about-photo about-photo-mom">
+            <img src="images/me-and-mom.jpg" alt="Me and my mom in the kitchen" />
+          </div>
+          <div class="about-photo about-photo-cooking">
+            <img src="images/me-cooking.jpg" alt="Me cooking in the kitchen" />
+          </div>
+        </div>
+        <div class="about-text">
+          <p class="eyebrow">MORE THAN JUST GREENS</p>
+          <h2>Good Food.<br><em>Made with Love.</em></h2>
+          <p>It’s impossible for me to think about my mom without thinking about food, health, and the joy she found in both.</p>
+          <p>Long before healthy eating became a trend, my mom was living it. She knew every health food co-op in Marin County and was always searching for the freshest ingredients. She made her own yogurt, grew wheatgrass, juiced carrots, and cooked lentil burgers before anyone was talking about plant-based eating.</p>
+          <p>My mom was always thinking about the next meal, putting so much thought and care into what she fed herself and our family. She truly believed in the healing power of food and lived by the idea that you are what you eat.</p>
+          <p>My mom had a philosophy about everything when it came to food: eat with the seasons, find balance, choose the freshest ingredients, and always enjoy what you’re eating.</p>
+          <p>When my twin sister, Andrea, and I were growing up, my mom would call us from work and say, “Girls, girls, start dinner!” She would rattle off instructions, never using a recipe or measuring a thing. She was the most intuitive cook I knew.</p>
+          <p>Today, I find myself doing exactly the same thing. My four daughters will hold their phones up to record me cooking because I’m always throwing things together without measuring. A little of this, a handful of that, and somehow it all works. Just like my mom.</p>
+          <p>What my mom really taught me wasn’t how to follow a recipe. She taught me to love food, trust my instincts, use fresh ingredients, and find joy in cooking for the people I love.</p>
+          <p>That’s what inspired me to create More Than Just Greens. It’s about fresh, wholesome food, listening to your body, and finding balance in what you eat.</p>
+          <p>My mom may no longer be here, but she’s with me every time I step into the kitchen. More Than Just Greens is my way of sharing a little bit of her with you.</p>
+        </div>
+      </div>
+    </section>
+    <section id="contact" class="page contact-page" hidden>
+      <div class="contact-layout">
+        <div class="contact-intro">
+          <p class="eyebrow">LET’S CONNECT</p>
+          <h1>Contact Me</h1>
+          <p>Have a question, a special request, or just want to say hello? Send a note!</p>
+        </div>
+        <form id="contact-form" class="contact-form">
+          <label for="contact-name">Name <span>Required</span></label>
+          <input id="contact-name" name="name" type="text" autocomplete="name" required />
+          <label for="contact-email">Email <span>Required</span></label>
+          <input id="contact-email" name="email" type="email" autocomplete="email" required />
+          <label for="contact-comments">Comments <span>Optional</span></label>
+          <textarea id="contact-comments" name="comments" rows="6" placeholder="How can I help?"></textarea>
+          <label class="contact-checkbox">
+            <input name="subscribe" type="checkbox" />
+            <span>Subscribe to our newsletter</span>
+          </label>
+          <button class="button" type="submit">Send message</button>
+          <small id="contact-message" role="status"></small>
+        </form>
+      </div>
+    </section>
+    <section id="classes" class="page classes-page" hidden>
+      <div class="page-intro"><div><p class="eyebrow">COME COOK WITH US</p><h1>Cooking Classes</h1><p>Hands-on classes to learn how to make simple, healthy and nourishing meals using fresh, seasonal ingredients.</p></div><div class="intro-photo"></div></div>
+      <div class="section-heading" id="classes-heading"><p class="eyebrow">MARK YOUR CALENDAR</p><h2>Upcoming classes</h2></div><div id="class-list" class="class-grid"></div>
+      <section id="class-detail" class="class-detail" hidden aria-labelledby="class-detail-name">
+        <button id="class-detail-back" class="class-detail-back" type="button">← Back to cooking classes</button>
+        <div class="class-detail-layout">
+          <div id="class-detail-image" class="class-detail-image" role="img"></div>
+          <div class="class-detail-copy">
+            <p class="eyebrow">COME COOK WITH US</p>
+            <h2 id="class-detail-name"></h2>
+            <p id="class-detail-description"></p>
+            <dl class="class-detail-facts">
+              <div><dt>Date</dt><dd id="class-detail-date"></dd></div>
+              <div><dt>Format</dt><dd id="class-detail-time"></dd></div>
+              <div><dt>Price</dt><dd id="class-detail-price"></dd></div>
+              <div><dt>Spots left</dt><dd id="class-detail-spots"></dd></div>
+            </dl>
+            <button id="class-detail-book" class="button" type="button">Book this class</button>
+          </div>
+        </div>
+      </section>
+      <div class="booking-panel">
+        <div><p class="eyebrow">SAVE YOUR SPOT</p><h2>Book your class</h2><p>Each class has eight places. Complete secure payment to confirm your reservation.</p></div>
+        <form id="booking-form" class="booking-form">
+          <label>Class<select id="class-select" required></select></label>
+          <label>Date<input id="class-date" type="date" readonly required></label>
+          <label>Number of guests<select id="class-guests" required></select></label>
+          <div class="form-column">
+            <label>Full name<input id="class-name" type="text" autocomplete="name" required></label>
+            <label>Email<input id="class-email" type="email" autocomplete="email" required></label>
+            <label>Phone<input id="class-phone" type="tel" autocomplete="tel" required></label>
+            <label>Dietary restrictions <span>(optional)</span><textarea id="class-dietary" rows="2"></textarea></label>
+          </div>
+          <p class="booking-total">Total due at checkout <strong id="class-total">$0.00</strong></p>
+          <button class="button" id="booking-submit" type="submit" disabled>Continue to secure payment</button>
+          <small id="booking-message" role="status"></small>
+        </form>
+      </div>
+    </section>
+    <section id="menu" class="page menu-page" hidden>
+      <div class="menu-layout">
+        <div class="menu-main">
+          <div class="menu-toolbar">
+            <div><p class="eyebrow">LATEST PICKUP MENU</p><h1>Lunch Menu</h1><p>Nourishing, flavorful meals made with fresh, whole ingredients.<br>Order ahead for Monday or Friday pickup.</p></div>
+            <div><a class="bag-link" href="#cart"><svg class="bag-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg> Shopping bag <span id="bag-count">0</span></a></div>
+          </div>
+          <section class="pickup-info" aria-label="Lunch pickup details">
+            <div class="pickup-info-item">
+              <span class="pickup-info-icon" aria-hidden="true">◷</span>
+              <div><p class="eyebrow">WHEN TO PICK UP</p><strong>Every Monday &amp; Friday</strong><span>10:00 AM – 12:00 PM</span></div>
+            </div>
+            <div class="pickup-info-item">
+              <span class="pickup-info-icon" aria-hidden="true">⌖</span>
+              <div><p class="eyebrow">WHERE TO PICK UP</p><strong>Temple Beth Zion-Beth Israel</strong><a href="https://www.google.com/maps/search/?api=1&amp;query=Temple+Beth+Zion-Beth+Israel%2C+300+S+18th+St%2C+Philadelphia%2C+PA+19103" target="_blank" rel="noopener noreferrer">300 S 18th St, Philadelphia, PA 19103 ↗</a></div>
+            </div>
+          </section>
+          <div class="menu-note"><span>✦</span> Made in small batches with seasonal ingredients <span>✦</span></div>
+          <div id="menu-list" class="menu-product-grid"></div>
+          <section id="dish-detail" class="dish-detail" hidden><button class="dish-detail-back" id="dish-detail-back">← Back to lunch menu</button><div class="dish-detail-inner"><div id="dish-detail-image" class="dish-detail-image"></div><div><p class="eyebrow">FROM THIS WEEK'S KITCHEN</p><h2 id="dish-detail-name"></h2><p id="dish-detail-description"></p><div id="dish-detail-ingredients" class="detail-ingredients"></div><div id="dish-detail-availability" class="detail-availability"></div><strong id="dish-detail-price" class="detail-price"></strong><button id="dish-detail-add" class="button detail-add">Add to bag</button><small id="dish-detail-message"></small></div></div></section>
+        </div>
+        <aside id="menu-cart" class="order-card"><p class="eyebrow">YOUR ORDER</p><h2>Your Order</h2><div id="order-lines" class="order-lines"><p class="muted">No items added yet.</p></div><div class="order-rule"></div><div class="subtotal"><span>Subtotal</span><strong id="subtotal">$0.00</strong></div><button class="button full" id="checkout-button" disabled>View shopping bag</button></aside>
+      </div>
+    </section>
+    <a id="added-cart-float" class="added-cart-float" href="#cart" hidden><svg class="added-cart-float-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg> Bag <strong id="bag-float-count">0</strong></a>
+    <section id="cart" class="page cart-page" hidden>
+      <p class="eyebrow">READY WHEN YOU ARE</p>
+      <h1>Shopping Bag</h1>
+      <p>Your weekly order, gathered in one place.</p>
+      <div class="cart-screen">
+        <a class="cart-back" href="#menu">← Back to lunch menu</a>
+        <div id="cart-screen-lines" class="cart-screen-lines"><p class="muted">Your bag is empty.</p></div>
+        <form id="cart-checkout-form">
+          <div id="cart-pickup-details" hidden>
+            <p id="cart-pickup-date"></p>
+            <label>Pickup time<select id="cart-pickup-time" required></select></label>
+          </div>
+          <div class="request-box"><label>Have a special request or dietary restriction?<textarea id="special-request" rows="2" maxlength="500" placeholder="Add a note (optional)"></textarea></label></div>
+          <div class="cart-screen-total"><span>Subtotal</span><strong id="cart-screen-subtotal">$0.00</strong></div>
+          <button id="cart-screen-checkout" class="button full" type="submit" disabled>Continue to secure payment</button>
+          <small id="cart-checkout-availability"></small>
+          <small id="cart-screen-message" role="status"></small>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer><img src="images/lemon-mark.jpg" alt="More Than Just Greens logo" style="width:120px;height:120px;object-fit:contain"><div class="socials">◎ &nbsp; ◉ &nbsp; f</div><p>© 2026 More Than Just Greens. All rights reserved.</p></footer>
+  <script src="app.js"></script>
+</body>
+</html>
