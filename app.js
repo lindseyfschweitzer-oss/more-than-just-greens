@@ -92,20 +92,25 @@ function go(route) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-// Build an image path from a dish name, such as "Egg Frittata".
-function dishImageBase(name) {
-  return `images/${String(name || '').trim().toLowerCase().replace(/\s+/g, '-')}`;
-}
+// Prefer underscores between words and keep existing hyphenated photos working.
+async function findDishImage(name) {
+  const dishName = String(name || '').trim().toLowerCase();
+  const filenames = new Set([dishName.replace(/\s+/g, '_'), dishName.replace(/\s+/g, '-')]);
 
-// Use the matching JPEG image when one is available for a dish.
-function findDishImage(name) {
-  const path = `${dishImageBase(name)}.jpg`;
-  return new Promise((resolve) => {
-    const image = new Image();
-    image.onload = () => resolve(path);
-    image.onerror = () => resolve(genericDishImage);
-    image.src = path;
-  });
+  for (const filename of filenames) {
+    for (const extension of ['jpg', 'jpeg']) {
+      const path = `images/${encodeURIComponent(filename)}.${extension}`;
+      const loaded = await new Promise((resolve) => {
+        const image = new Image();
+        image.onload = () => resolve(true);
+        image.onerror = () => resolve(false);
+        image.src = path;
+      });
+      if (loaded) return path;
+    }
+  }
+
+  return genericDishImage;
 }
 
 // Load and render the next scheduled cooking class.
