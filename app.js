@@ -98,7 +98,7 @@ async function findDishImage(name) {
   const filenames = new Set([dishName.replace(/\s+/g, '_'), dishName.replace(/\s+/g, '-')]);
 
   for (const filename of filenames) {
-    for (const extension of ['jpg', 'jpeg']) {
+    for (const extension of ['jpg', 'jpeg', 'png']) {
       const path = `images/${encodeURIComponent(filename)}.${extension}`;
       const loaded = await new Promise((resolve) => {
         const image = new Image();
@@ -492,7 +492,13 @@ function openDish(index) {
   document.querySelector('#dish-detail-description').textContent = dish.description;
   document.querySelector('#dish-detail-ingredients').textContent = `Ingredients: ${dish.allergens || 'Seasonal ingredients'}`;
   document.querySelector('#dish-detail-price').textContent = `$${dish.price.toFixed(2)}`;
-  document.querySelector('#dish-detail-image').style.backgroundImage = document.querySelectorAll('#menu-list .dish-photo')[index].style.backgroundImage;
+  const detailImage = document.querySelector('#dish-detail-image');
+  detailImage.style.backgroundImage = document.querySelectorAll('#menu-list .dish-photo')[index].style.backgroundImage;
+  findDishImage(dish.name).then((image) => {
+    if (!detail.hidden && Number(detail.dataset.index) === index) {
+      detailImage.style.backgroundImage = `url('${image}')`;
+    }
+  });
   document.querySelector('#menu-list').hidden = true;
   document.querySelector('.menu-note').hidden = true;
   detail.hidden = false;
